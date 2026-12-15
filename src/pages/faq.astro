@@ -3,54 +3,67 @@ import Layout from '../layouts/Layout.astro';
 
 const faqs = [
   {
+    id: "league-level",
     question: "What level of league should I play?",
     answer: "We have A, B, and C divisions.<br><br>As a rule of thumb, A is for advanced players, B is for intermediate (or “bar/garage”) players, and C is for beginners and casual players. If you’ve never played before, we recommend starting in our C division."
   },
   {
+    id: "register",
     question: "How do I register for the league?",
     answer: "If you have a team of players (minimum four), register the whole team with <a href=\"https://forms.gle/njGF59M7T447v6959\" target=\"_blank\" class=\"text-accent-red underline hover:text-red-700\">our team signup form</a>. We can also help you figure out a home bar, too — just note that when you sign up.<br><br>If you’re a free agent looking to join a team, email <a href=\"mailto:scvda-board@googlegroups.com\" target=\"_blank\" class=\"text-accent-red underline hover:text-red-700\">scvda-board@googlegroups.com</a> for help with finding a team."
   },
   {
+    id: "cost-and-dues",
     question: "How much does it cost to play in the league? What does this fee cover?",
     answer: "League dues are $25 per player. This covers DartConnect software (which provides real-time match tracking and player stats), occasional venue equipment upgrades, and the end-of-season awards banquet (which includes dinner and a free blind draw tournament with cash prizes!). You will also have use of a free DartConnect \"Guest Account\" during the season."
   },
   {
+    id: "season-length",
     question: "How long does the season last?",
     answer: "Each season is fourteen or fifteen weeks of play, with breaks for some holidays when needed. There are generally two weeks of playoffs at the end of the season, plus one additional week for our banquet and awards party.<br><br>Our two seasons run approximately Jan–Jun and Aug–Dec."
   },
   {
+    id: "what-do-i-need",
     question: "What do I need to play?",
     answer: "Just a set of steel tip darts! They can be purchased on Amazon or from a local darts supply store. The league can make recommendations, if desired.<br><br>A tablet is helpful for scorekeeping, but is not mandatory. (It is helpful if at least one person on each team has an Android or iOS tablet.)"
   },
   {
+    id: "match-format",
     question: "What is the match format? What games are played?",
     answer: "The exact format varies by division, but each match is a mix of 501, 301, Cricket and a \"Team 01\" game. There are 15-17 legs played per match, which are split into six separate rounds of four slots per team. To better visualize what this looks like, check out the Scoresheets on <a href=\"https://scvda.org/docs/\" target=\"_blank\" class=\"text-accent-red underline hover:text-red-700\">https://scvda.org/docs/</a>."
   },
   {
+    id: "what-does-playing-involve",
     question: "What does playing in the league involve?",
     answer: "Playing in the league means reserving most of your Thursday nights for league play for a few months. We have two league seasons per year (approx Jan–June and Aug–Dec). Matches are weekly at 7:30pm, and a match takes about 2.5-3 hours to complete.<br><br>It is not necessary to be able to attend 100% of matches in a season, as most teams have a roster of more than the required 4 players."
   },
   {
+    id: "report-scores",
     question: "How do I report scores?",
     answer: "DartConnect is our official source of truth for scoring. That said, all team captains should send a photo of the scoresheet to <a href=\"mailto:scvda-results@googlegroups.com\" class=\"text-accent-red underline hover:text-red-700\">scvda-results@googlegroups.com</a> within 24 hours of the match start time. This gives us a reliable backup in case any scoring discrepancies need to be reviewed or corrected."
   },
   {
+    id: "pay-dues",
     question: "How do I pay dues? When are they due?",
     answer: "We prefer dues are paid via credit card <a href=\"https://scvda-league-dues.cheddarup.com\" target=\"_blank\" class=\"text-accent-red underline hover:text-red-700\">online through CheddarUp</a>. Dues may also be paid via cash or check (payable to Santa Clara Valley Darts Association) given to a Board member."
   },
   {
+    id: "add-player",
     question: "How do I add a player to my team after the initial roster submission?",
     answer: "Reach out directly to the Board via email (<a href=\"mailto:scvda-board@googlegroups.com\" target=\"_blank\" class=\"text-accent-red underline hover:text-red-700\">scvda-board@googlegroups.com</a>). Remember, the deadline to add new players to a team roster is the halfway point in a season."
   },
   {
+    id: "lose-player",
     question: "What if I lose a player after the “player add” deadline?",
     answer: "Players may not be added after the “player add” deadline (at the halfway point of the season). However, if your team loses a player, you may replace that player, regardless of week in the season."
   },
   {
+    id: "nonprofit-501c3",
     question: "Is SCVDA a 501c(3)?",
     answer: "Yes!"
   },
   {
+    id: "dartconnect",
     question: "How do I best use DartConnect?",
     answer: "DartConnect has plenty of <a href=\"https://www.dartconnect.com/how-to-links/\" target=\"_blank\" class=\"text-accent-red underline hover:text-red-700\">online resources</a>."
   }
@@ -59,28 +72,101 @@ const faqs = [
 
 <Layout>
   <div class="max-w-4xl mx-auto py-8">
-    <h1 class="text-primary-black border-b-2 border-accent-red font-oswald text-4xl font-bold pb-4 mb-8">
+    <h1 id="faq-heading" class="text-primary-black border-b-2 border-accent-red font-oswald text-4xl font-bold pb-4 mb-8">
       Frequently Asked Questions
     </h1>
 
-    <div class="space-y-4">
-      {faqs.map((faq) => (
-        <details class="group bg-white border border-light-silver rounded-md overflow-hidden shadow-sm">
-          <summary class="bg-light-silver text-primary-black font-bold font-inter cursor-pointer p-4 list-none flex justify-between items-center hover:bg-gray-200 transition-colors">
-            <span class="pr-4">{faq.question}</span>
-            <span class="text-xl flex-shrink-0 group-open:hidden transition-transform duration-200">+</span>
-            <span class="text-xl flex-shrink-0 hidden group-open:block transition-transform duration-200">-</span>
-          </summary>
-          <div class="p-4 font-inter text-primary-black leading-relaxed" set:html={faq.answer} />
-        </details>
-      ))}
-    </div>
+    <section class="space-y-4" aria-labelledby="faq-heading">
+      {faqs.map((faq) => {
+        const answerId = `${faq.id}-answer`;
+        return (
+          <div
+            id={faq.id}
+            class="bg-white border border-light-silver rounded-md overflow-hidden shadow-sm scroll-mt-6 target:ring-2 target:ring-accent-red"
+          >
+            <div class="bg-light-silver flex items-center justify-between hover:bg-gray-200 transition-colors">
+              <h2 class="flex-1 m-0">
+                <button
+                  type="button"
+                  data-faq-trigger
+                  aria-expanded="false"
+                  aria-controls={answerId}
+                  class="w-full text-left text-primary-black font-bold font-inter cursor-pointer p-4 flex justify-between items-center gap-4 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent-red"
+                >
+                  <span>{faq.question}</span>
+                  <span class="text-xl flex-shrink-0 faq-icon-plus" aria-hidden="true">+</span>
+                  <span class="text-xl flex-shrink-0 faq-icon-minus hidden" aria-hidden="true">-</span>
+                </button>
+              </h2>
+              <a
+                href={`#${faq.id}`}
+                aria-label={`Link to: ${faq.question}`}
+                class="min-w-10 min-h-10 mr-2 flex items-center justify-center rounded text-gray-600 hover:text-accent-red focus-visible:outline-2 focus-visible:outline-accent-red transition-colors"
+              >
+                <i class="fa-solid fa-link text-sm" aria-hidden="true"></i>
+              </a>
+            </div>
+            <div
+              id={answerId}
+              data-faq-answer
+              hidden="until-found"
+              class="p-4 font-inter text-primary-black leading-relaxed"
+              set:html={faq.answer}
+            />
+          </div>
+        );
+      })}
+    </section>
   </div>
 </Layout>
 
-<style>
-  /* Optional: Custom marker hiding for Webkit browsers */
-  details > summary::-webkit-details-marker {
-    display: none;
-  }
-</style>
+<script>
+  const setFaqOpen = (container: Element, open: boolean) => {
+    const trigger = container.querySelector('[data-faq-trigger]');
+    const answer = container.querySelector('[data-faq-answer]') as HTMLElement | null;
+    if (!trigger || !answer) return;
+
+    trigger.setAttribute('aria-expanded', String(open));
+    if (open) {
+      answer.removeAttribute('hidden');
+    } else {
+      answer.setAttribute('hidden', 'until-found');
+    }
+
+    const plus = trigger.querySelector('.faq-icon-plus');
+    const minus = trigger.querySelector('.faq-icon-minus');
+    plus?.classList.toggle('hidden', open);
+    minus?.classList.toggle('hidden', !open);
+  };
+
+  document.querySelectorAll('[data-faq-trigger]').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      const container = trigger.closest('[id]');
+      if (!container) return;
+      const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
+      setFaqOpen(container, !isExpanded);
+    });
+  });
+
+  // Sync trigger state when browser find-in-page reveals hidden="until-found" content
+  document.addEventListener('beforematch', (event) => {
+    const target = event.target as HTMLElement | null;
+    const container = target?.closest('[id]');
+    if (container && target?.hasAttribute('data-faq-answer')) {
+      setFaqOpen(container, true);
+    }
+  });
+
+  const openFaqFromHash = () => {
+    const hash = window.location.hash.slice(1);
+    if (!hash) return;
+    const target = document.getElementById(hash);
+    if (!target || !target.querySelector('[data-faq-trigger]')) return;
+
+    setFaqOpen(target, true);
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  window.addEventListener('hashchange', openFaqFromHash);
+  openFaqFromHash();
+</script>
