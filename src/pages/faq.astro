@@ -104,9 +104,13 @@ const faqs = [
                 aria-label={`Copy link to: ${faq.question}`}
                 class="min-w-10 min-h-10 px-2 mr-2 flex items-center justify-center gap-1.5 rounded text-gray-600 hover:text-accent-red focus-visible:outline-2 focus-visible:outline-accent-red transition-colors"
               >
-                <i class="fa-solid fa-link text-sm faq-link-icon" aria-hidden="true"></i>
-                <i class="fa-solid fa-check text-sm text-green-700 hidden faq-copied-icon" aria-hidden="true"></i>
-                <span class="text-xs font-medium text-green-700 hidden faq-copied-text">Copied!</span>
+                <span class="inline-flex items-center faq-link-badge">
+                  <i class="fa-solid fa-link text-sm" aria-hidden="true"></i>
+                </span>
+                <span class="hidden items-center gap-1 text-green-700 faq-copied-badge">
+                  <i class="fa-solid fa-check text-sm" aria-hidden="true"></i>
+                  <span class="text-xs font-medium">Copied!</span>
+                </span>
               </a>
             </div>
             <div
@@ -190,12 +194,12 @@ const faqs = [
         return;
       }
 
-      const linkIcon = link.querySelector('.faq-link-icon');
-      const copiedIcon = link.querySelector('.faq-copied-icon');
-      const copiedText = link.querySelector('.faq-copied-text');
-      linkIcon?.classList.add('hidden');
-      copiedIcon?.classList.remove('hidden');
-      copiedText?.classList.remove('hidden');
+      const linkBadge = link.querySelector('.faq-link-badge');
+      const copiedBadge = link.querySelector('.faq-copied-badge');
+      linkBadge?.classList.add('hidden');
+      linkBadge?.classList.remove('inline-flex');
+      copiedBadge?.classList.remove('hidden');
+      copiedBadge?.classList.add('inline-flex');
 
       if (copyStatus) {
         copyStatus.textContent = 'Link copied to clipboard';
@@ -205,9 +209,10 @@ const faqs = [
       if (existingTimer) window.clearTimeout(existingTimer);
 
       const timer = window.setTimeout(() => {
-        linkIcon?.classList.remove('hidden');
-        copiedIcon?.classList.add('hidden');
-        copiedText?.classList.add('hidden');
+        linkBadge?.classList.remove('hidden');
+        linkBadge?.classList.add('inline-flex');
+        copiedBadge?.classList.add('hidden');
+        copiedBadge?.classList.remove('inline-flex');
         if (copyStatus) copyStatus.textContent = '';
       }, 1800);
       copyTimers.set(link, timer);
