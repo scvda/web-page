@@ -100,10 +100,17 @@ const faqs = [
               </h2>
               <a
                 href={`#${faq.id}`}
-                aria-label={`Link to: ${faq.question}`}
-                class="min-w-10 min-h-10 mr-2 flex items-center justify-center rounded text-gray-600 hover:text-accent-red focus-visible:outline-2 focus-visible:outline-accent-red transition-colors"
+                data-faq-link
+                aria-label={`Copy link to: ${faq.question}`}
+                class="min-w-10 min-h-10 px-2 mr-2 flex items-center justify-center gap-1.5 rounded text-gray-600 hover:text-accent-red focus-visible:outline-2 focus-visible:outline-accent-red transition-colors"
               >
-                <i class="fa-solid fa-link text-sm" aria-hidden="true"></i>
+                <span class="inline-flex items-center faq-link-badge">
+                  <i class="fa-solid fa-link text-sm" aria-hidden="true"></i>
+                </span>
+                <span class="hidden items-center gap-1 text-green-700 faq-copied-badge">
+                  <i class="fa-solid fa-check text-sm" aria-hidden="true"></i>
+                  <span class="text-xs font-medium">Copied!</span>
+                </span>
               </a>
             </div>
             <div
@@ -117,6 +124,7 @@ const faqs = [
         );
       })}
     </section>
+    <p id="faq-copy-status" class="sr-only" aria-live="polite"></p>
   </div>
 </Layout>
 
@@ -169,4 +177,45 @@ const faqs = [
 
   window.addEventListener('hashchange', openFaqFromHash);
   openFaqFromHash();
+
+  const copyStatus = document.getElementById('faq-copy-status');
+  const copyTimers = new WeakMap<Element, number>();
+
+  document.querySelectorAll('[data-faq-link]').forEach((link) => {
+    link.addEventListener('click', async () => {
+      const href = link.getAttribute('href');
+      if (!href) return;
+
+      const fullUrl = new URL(href, window.location.href).href;
+      try {
+        await navigator.clipboard.writeText(fullUrl);
+      } catch {
+        // Clipboard API may be unavailable in non-secure contexts
+        return;
+      }
+
+      const linkBadge = link.querySelector('.faq-link-badge');
+      const copiedBadge = link.querySelector('.faq-copied-badge');
+      linkBadge?.classList.add('hidden');
+      linkBadge?.classList.remove('inline-flex');
+      copiedBadge?.classList.remove('hidden');
+      copiedBadge?.classList.add('inline-flex');
+
+      if (copyStatus) {
+        copyStatus.textContent = 'Link copied to clipboard';
+      }
+
+      const existingTimer = copyTimers.get(link);
+      if (existingTimer) window.clearTimeout(existingTimer);
+
+      const timer = window.setTimeout(() => {
+        linkBadge?.classList.remove('hidden');
+        linkBadge?.classList.add('inline-flex');
+        copiedBadge?.classList.add('hidden');
+        copiedBadge?.classList.remove('inline-flex');
+        if (copyStatus) copyStatus.textContent = '';
+      }, 1800);
+      copyTimers.set(link, timer);
+    });
+  });
 </script>
