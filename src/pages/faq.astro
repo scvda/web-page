@@ -89,13 +89,13 @@ const faqs = [
                 <button
                   type="button"
                   data-faq-trigger
-                  aria-expanded="false"
+                  aria-expanded="true"
                   aria-controls={answerId}
                   class="w-full text-left text-primary-black font-bold font-inter cursor-pointer p-4 flex justify-between items-center gap-4 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent-red"
                 >
                   <span>{faq.question}</span>
-                  <span class="text-xl flex-shrink-0 faq-icon-plus" aria-hidden="true">+</span>
-                  <span class="text-xl flex-shrink-0 faq-icon-minus hidden" aria-hidden="true">-</span>
+                  <span class="text-xl flex-shrink-0 faq-icon-plus hidden" aria-hidden="true">+</span>
+                  <span class="text-xl flex-shrink-0 faq-icon-minus" aria-hidden="true">-</span>
                 </button>
               </h2>
               <a
@@ -110,7 +110,6 @@ const faqs = [
             <div
               id={answerId}
               data-faq-answer
-              hidden="until-found"
               class="p-4 font-inter text-primary-black leading-relaxed"
               set:html={faq.answer}
             />
