@@ -73,7 +73,7 @@ const faqs = [
 <Layout>
   <div class="max-w-4xl mx-auto py-8">
     <h1 id="faq-heading" class="text-primary-black border-b-2 border-accent-red font-oswald text-4xl font-bold pb-4 mb-8">
-      Frequently Asked Questions (FAQ)
+      Frequently Asked Questions
     </h1>
 
     <section class="space-y-4" aria-labelledby="faq-heading">
@@ -102,15 +102,9 @@ const faqs = [
                 href={`#${faq.id}`}
                 data-faq-link
                 aria-label={`Copy link to: ${faq.question}`}
-                class="min-w-10 min-h-10 px-2 mr-2 flex items-center justify-center gap-1.5 rounded text-gray-600 hover:text-accent-red focus-visible:outline-2 focus-visible:outline-accent-red transition-colors"
+                class="min-w-10 min-h-10 px-2 mr-2 flex items-center justify-center rounded text-gray-600 hover:text-accent-red focus-visible:outline-2 focus-visible:outline-accent-red transition-colors"
               >
-                <span class="inline-flex items-center faq-link-badge">
-                  <i class="fa-solid fa-link text-sm" aria-hidden="true"></i>
-                </span>
-                <span class="hidden items-center gap-1 text-green-700 faq-copied-badge">
-                  <i class="fa-solid fa-check text-sm" aria-hidden="true"></i>
-                  <span class="text-xs font-medium">Copied!</span>
-                </span>
+                <i class="fa-solid fa-link text-sm" aria-hidden="true"></i>
               </a>
             </div>
             <div
@@ -124,7 +118,15 @@ const faqs = [
         );
       })}
     </section>
-    <p id="faq-copy-status" class="sr-only" aria-live="polite"></p>
+    <div
+      id="faq-copy-toast"
+      role="status"
+      aria-live="polite"
+      class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-primary-black text-white px-4 py-2.5 rounded-md shadow-lg flex items-center gap-2 text-sm font-inter opacity-0 translate-y-2 pointer-events-none transition-all duration-200"
+    >
+      <i id="faq-copy-toast-icon" class="fa-solid fa-circle-check text-green-400" aria-hidden="true"></i>
+      <span id="faq-copy-toast-message"></span>
+    </div>
   </div>
 </Layout>
 
@@ -178,11 +180,35 @@ const faqs = [
   window.addEventListener('hashchange', openFaqFromHash);
   openFaqFromHash();
 
-  const copyStatus = document.getElementById('faq-copy-status');
-  const copyTimers = new WeakMap<Element, number>();
+  const copyToast = document.getElementById('faq-copy-toast');
+  const copyToastIcon = document.getElementById('faq-copy-toast-icon');
+  const copyToastMessage = document.getElementById('faq-copy-toast-message');
+  let copyToastTimer: number | undefined;
+
+  const showCopyToast = (message: string, isError = false) => {
+    if (!copyToast || !copyToastMessage) return;
+
+    copyToastMessage.textContent = message;
+    if (copyToastIcon) {
+      copyToastIcon.className = isError
+        ? 'fa-solid fa-circle-exclamation text-red-400'
+        : 'fa-solid fa-circle-check text-green-400';
+    }
+
+    copyToast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+    copyToast.classList.add('opacity-100', 'translate-y-0');
+
+    if (copyToastTimer) window.clearTimeout(copyToastTimer);
+    copyToastTimer = window.setTimeout(() => {
+      copyToast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+      copyToast.classList.remove('opacity-100', 'translate-y-0');
+      copyToastMessage.textContent = '';
+    }, 2500);
+  };
 
   document.querySelectorAll('[data-faq-link]').forEach((link) => {
-    link.addEventListener('click', async () => {
+    link.addEventListener('click', async (event) => {
+      event.preventDefault();
       const href = link.getAttribute('href');
       if (!href) return;
 
@@ -191,31 +217,11 @@ const faqs = [
         await navigator.clipboard.writeText(fullUrl);
       } catch {
         // Clipboard API may be unavailable in non-secure contexts
+        showCopyToast('Unable to copy link', true);
         return;
       }
 
-      const linkBadge = link.querySelector('.faq-link-badge');
-      const copiedBadge = link.querySelector('.faq-copied-badge');
-      linkBadge?.classList.add('hidden');
-      linkBadge?.classList.remove('inline-flex');
-      copiedBadge?.classList.remove('hidden');
-      copiedBadge?.classList.add('inline-flex');
-
-      if (copyStatus) {
-        copyStatus.textContent = 'Link copied to clipboard';
-      }
-
-      const existingTimer = copyTimers.get(link);
-      if (existingTimer) window.clearTimeout(existingTimer);
-
-      const timer = window.setTimeout(() => {
-        linkBadge?.classList.remove('hidden');
-        linkBadge?.classList.add('inline-flex');
-        copiedBadge?.classList.add('hidden');
-        copiedBadge?.classList.remove('inline-flex');
-        if (copyStatus) copyStatus.textContent = '';
-      }, 1800);
-      copyTimers.set(link, timer);
+      showCopyToast('Link copied to clipboard');
     });
   });
 </script>
